@@ -6,6 +6,7 @@ const _CORE_PATH: String = "res://addons/diablohumastudio_framework/core/main_to
 
 func _enter_tree() -> void:
 	_register_setting()
+	_register_shortcut_setting()
 	add_toolbar_menu()
 
 func add_toolbar_menu() -> void:
@@ -36,3 +37,18 @@ func _register_setting() -> void:
 	})
 	ProjectSettings.set_as_basic(key, true)
 	ProjectSettings.save()
+
+## Registers the per-user delete shortcut in editor settings so it persists and is
+## discoverable. The Configure popup is the intended editing UI. Only writes when missing.
+func _register_shortcut_setting() -> void:
+	var key: String = DH_UDD_UserDataDeleter.SHORTCUT_SETTING_KEY
+	var editor_settings: EditorSettings = EditorInterface.get_editor_settings()
+	if editor_settings.has_setting(key):
+		return
+	editor_settings.set_setting(key, DH_UDD_UserDataDeleter.DEFAULT_ACCEL)
+	editor_settings.set_initial_value(key, DH_UDD_UserDataDeleter.DEFAULT_ACCEL, false)
+	editor_settings.add_property_info({
+		"name": key,
+		"type": TYPE_INT,
+		"hint": PROPERTY_HINT_NONE,
+	})

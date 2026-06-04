@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://ddv12w2ntxhrq"]
+
+[ext_resource type="Script" uid="uid://dceepdfihvnvu" path="res://addons/diablohumastudio_framework/user_data_deleter/user_data_deleter_config_dialog.gd" id="1"]
+
+[node name="UserDataDeleterConfigDialog" type="ConfirmationDialog" unique_id=1772245630]
+oversampling_override = 1.0
+title = "User Data Deleter Settings"
+position = Vector2i(0, 36)
+size = Vector2i(420, 199)
+visible = true
+ok_button_text = "Save"
+script = ExtResource("1")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1589057040]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 412.0
+offset_bottom = 150.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1967864503]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="InnerPathLabel" type="Label" parent="Margin/VBox" unique_id=427222384]
+layout_mode = 2
+text = "Inner folder (leave empty = whole user://)"
+
+[node name="InnerPathEdit" type="LineEdit" parent="Margin/VBox" unique_id=1547759940]
+unique_name_in_owner = true
+layout_mode = 2
+text = "users"
+placeholder_text = "e.g. saves"
+
+[node name="ShortcutLabel" type="Label" parent="Margin/VBox" unique_id=1087148801]
+layout_mode = 2
+text = "Delete shortcut (click then press keys)"
+
+[node name="ShortcutButton" type="Button" parent="Margin/VBox" unique_id=1178714740]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Command+F3"
