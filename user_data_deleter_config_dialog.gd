@@ -3,16 +3,22 @@ class_name DH_UDD_ConfigDialog
 extends ConfirmationDialog
 
 ## Configuration popup for the User Data Deleter.
-## Lets the user set the inner folder path (stored in ProjectSettings) and capture
-## the delete shortcut (stored per-user in EditorSettings). The owner instantiates
-## this scene; the dialog frees itself on confirm/cancel/close.
+## Lets the user set the inner folder path and capture the delete shortcut. All
+## persistence goes through the injected config repository; the owner instantiates
+## this scene, sets config_repo, and the dialog frees itself on confirm/cancel/close.
+
+var config_repo: DH_UDD_ConfigRepository
 
 var _accel: int = 0
 var _capturing: bool = false
 
 func _ready() -> void:
-	_accel = DH_UDD_UserDataDeleter.get_configured_accelerator()
-	%InnerPathEdit.text = DH_UDD_UserDataDeleter.get_configured_inner_path()
+	# config_repo is injected by the coordinator before popup. When the scene is
+	# opened/scanned in the editor without injection, there is nothing to configure.
+	if config_repo == null:
+		return
+	_accel = config_repo.get_accelerator()
+	%InnerPathEdit.text = config_repo.get_inner_path()
 	_update_shortcut_button()
 	%ShortcutButton.pressed.connect(_on_shortcut_button_pressed)
 	confirmed.connect(_on_confirmed)
@@ -33,9 +39,9 @@ func _on_shortcut_button_pressed() -> void:
 	%ShortcutButton.text = "Press keys…"
 
 func _on_confirmed() -> void:
-	ProjectSettings.set_setting(DH_UDD_UserDataDeleter.SETTING_KEY, %InnerPathEdit.text.strip_edges())
-	ProjectSettings.save()
-	EditorInterface.get_editor_settings().set_setting(DH_UDD_UserDataDeleter.SHORTCUT_SETTING_KEY, _accel)
+	config_repo.set_inner_path(%InnerPathEdit.text)
+	config_repo.set_accelerator(_accel)
+	config_repo.save()
 	_dismiss()
 
 func _update_shortcut_button() -> void:

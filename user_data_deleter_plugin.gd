@@ -1,12 +1,22 @@
 @tool
+class_name DH_UDD_Plugin
 extends EditorPlugin
+
+## Coordinator for the User Data Deleter plugin: owns the config repository, builds
+## the toolbar (view), and opens both dialogs in response to toolbar requests.
 
 const TOOLBAR_MENU_NAME: String = "UserDataDeleter"
 const _CORE_PATH: String = "res://addons/diablohumastudio_framework/core/main_toolbar_plugin/main_toolbar_plugin.gd"
+const _CONFIG_DIALOG_SCENE: PackedScene = preload("uid://ddv12w2ntxhrq")
+
+static var instance: DH_UDD_Plugin
+
+var config_repo: DH_UDD_ConfigRepository
 
 func _enter_tree() -> void:
-	_register_setting()
-	_register_shortcut_setting()
+	instance = self
+	config_repo = DH_UDD_ConfigRepository.new()
+	config_repo.register_settings()
 	add_toolbar_menu()
 
 func add_toolbar_menu() -> void:
@@ -21,34 +31,31 @@ func _exit_tree() -> void:
 		load(_CORE_PATH).remove_toolbar_submenu(TOOLBAR_MENU_NAME, self)
 	else:
 		remove_tool_menu_item(TOOLBAR_MENU_NAME)
+	if instance == self:
+		instance = null
 
-## Registers the optional inner-folder setting so it appears in Project Settings
-## and is persisted to project.godot. Only writes when missing.
-func _register_setting() -> void:
-	var key: String = DH_UDD_UserDataDeleter.SETTING_KEY
-	if ProjectSettings.has_setting(key):
-		return
-	ProjectSettings.set_setting(key, "")
-	ProjectSettings.set_initial_value(key, "")
-	ProjectSettings.add_property_info({
-		"name": key,
-		"type": TYPE_STRING,
-		"hint": PROPERTY_HINT_NONE,
-	})
-	ProjectSettings.set_as_basic(key, true)
-	ProjectSettings.save()
+## Opens the delete confirmation dialog, describing exactly what will be trashed.
+func open_confirm_dialog() -> void:
+	var inner: String = config_repo.get_inner_path()
+	var target_desc: String
+	if inner.is_empty():
+		target_desc = "ALL contents of the user data folder:\n%s" % ProjectSettings.globalize_path("user://")
+	else:
+		target_desc = "this folder:\n%s" % ProjectSettings.globalize_path("user://".path_join(inner))
 
-## Registers the per-user delete shortcut in editor settings so it persists and is
-## discoverable. The Configure popup is the intended editing UI. Only writes when missing.
-func _register_shortcut_setting() -> void:
-	var key: String = DH_UDD_UserDataDeleter.SHORTCUT_SETTING_KEY
-	var editor_settings: EditorSettings = EditorInterface.get_editor_settings()
-	if editor_settings.has_setting(key):
-		return
-	editor_settings.set_setting(key, DH_UDD_UserDataDeleter.DEFAULT_ACCEL)
-	editor_settings.set_initial_value(key, DH_UDD_UserDataDeleter.DEFAULT_ACCEL, false)
-	editor_settings.add_property_info({
-		"name": key,
-		"type": TYPE_INT,
-		"hint": PROPERTY_HINT_NONE,
-	})
+	var confirm_dialog: DH_UDD_ConfirmDialog = DH_UDD_ConfirmDialog.new()
+	confirm_dialog.title = "Delete User Data"
+	confirm_dialog.ok_button_text = "Delete"
+	confirm_dialog.dialog_text = "The following will be moved to the system trash:\n\n%s\n\nContinue?" % target_desc
+	confirm_dialog.confirmed.connect(func() -> void:
+		DH_UDD_UserDataDeleter.delete(inner)
+		confirm_dialog.queue_free())
+	EditorInterface.get_base_control().add_child(confirm_dialog)
+	confirm_dialog.popup_centered()
+
+## Opens the settings dialog, injecting the shared config repository.
+func open_config_dialog() -> void:
+	var config_dialog: DH_UDD_ConfigDialog = _CONFIG_DIALOG_SCENE.instantiate()
+	config_dialog.config_repo = config_repo
+	EditorInterface.get_base_control().add_child(config_dialog)
+	config_dialog.popup_centered()

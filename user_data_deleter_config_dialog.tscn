@@ -7,7 +7,6 @@ oversampling_override = 1.0
 title = "User Data Deleter Settings"
 position = Vector2i(0, 36)
 size = Vector2i(420, 199)
-visible = true
 ok_button_text = "Save"
 script = ExtResource("1")
 

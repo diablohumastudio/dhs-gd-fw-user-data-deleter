@@ -4,33 +4,11 @@ extends RefCounted
 
 ## Erases the project user data folder (user://).
 ##
-## Behavior is driven by the project setting SETTING_KEY:
+## The caller supplies the (already trimmed) inner folder path:
 ##  - empty  -> every top-level entry inside user:// is moved to the system trash.
 ##  - set    -> only user://<inner_folder_path> is moved to the system trash.
 ## Deletions use OS.move_to_trash, so they are recoverable from the OS trash.
-
-const SETTING_KEY: String = "diablohumastudio/user_data_deleter/inner_folder_path"
-const SHORTCUT_SETTING_KEY: String = "diablohumastudio/user_data_deleter/delete_shortcut"
-const DEFAULT_ACCEL: int = KEY_MASK_META | KEY_MASK_SHIFT | KEY_BACKSPACE
-
-## Reads the configured inner folder path from project settings (trimmed).
-static func get_configured_inner_path() -> String:
-	return str(ProjectSettings.get_setting(SETTING_KEY, "")).strip_edges()
-
-## Reads the user-configured delete accelerator from editor settings.
-## Falls back to DEFAULT_ACCEL when unset or zero.
-static func get_configured_accelerator() -> int:
-	var accel: int = int(EditorInterface.get_editor_settings().get_setting(SHORTCUT_SETTING_KEY))
-	if accel == 0:
-		return DEFAULT_ACCEL
-	return accel
-
-## Builds the menu item label reflecting what would be deleted.
-static func build_delete_label() -> String:
-	var inner: String = get_configured_inner_path()
-	if inner.is_empty():
-		return "Delete All user:// folder data"
-	return "Delete user://%s folder from User Data" % inner
+## Settings access lives in DH_UDD_ConfigRepository; this class is pure domain logic.
 
 ## Entry point: erases according to the (already trimmed) inner_folder_path.
 static func delete(inner_folder_path: String) -> void:
